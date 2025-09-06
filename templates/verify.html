@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <title>نتيجة التحقق</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+        body {
+            background: #f0f4f8;
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            color: #34495e;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(52, 73, 94, 0.15);
+            position: relative;
+            z-index: 10;
+        }
+        .logos-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            user-select: none;
+        }
+        .top-logos {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            width: 100%;
+        }
+        .top-logos img,
+        .bottom-logo img {
+            height: 110px;
+        }
+        .bottom-logo {
+            margin-top: 0;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-weight: 800;
+            user-select: none;
+        }
+        .info-box {
+            background: #e8f0fe;
+            border: 1px solid #a3c0f7;
+            border-radius: 12px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #34495e;
+            box-shadow: 0 0 15px #a3c0f750;
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+        thead th {
+            background-color: #2e86de;
+            color: white;
+            font-weight: 700;
+            padding: 12px 10px;
+            border-radius: 12px;
+        }
+        tbody tr {
+            background: #f7f9fc;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            border-radius: 10px;
+            cursor: default;
+        }
+        tbody tr:hover {
+            background: #d6eaff;
+            box-shadow: 0 4px 12px rgba(46, 134, 222, 0.3);
+            transform: translateY(-3px);
+        }
+        tbody td {
+            padding: 12px 10px;
+            text-align: center;
+            vertical-align: middle;
+            font-weight: 600;
+            color: #34495e;
+        }
+        /* زر العودة */
+        .back-button {
+            display: inline-block;
+            margin-bottom: 15px;
+            padding: 10px 20px;
+            background-color: #2e86de;
+            color: white;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            user-select: none;
+        }
+        .back-button:hover {
+            background-color: #1b4f72;
+            color: #fff;
+        }
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 15px;
+            }
+            table {
+                font-size: 14px;
+            }
+            .back-button {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* Confetti canvas styles */
+        #confetti-canvas {
+            position: fixed;
+            pointer-events: none;
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+
+        <div class="logos-container">
+            <div class="top-logos">
+                <img src="{{ url_for('static', filename='mcit.png') }}" alt="شعار MCIT" />
+                <img src="{{ url_for('static', filename='care.png') }}" alt="شعار CARE" style="height: 140px; width: auto;" />
+                <img src="{{ url_for('static', filename='mic.png') }}" alt="شعار MIC" style="height: 130px; width: auto;" />
+            </div>
+            <div class="bottom-logo">
+                <img src="{{ url_for('static', filename='taw.png') }}" alt="شعار TAW" />
+            </div>
+        </div>
+
+        <h2>✅ تم التحقق من بيانات المتدرب</h2>
+        
+        <div class="info-box">
+            <h4>الاسم: {{ name }}</h4>
+            <h5>الرقم القومي: {{ nid }}</h5>
+        </div>
+
+        <!-- زر العودة للصفحة الرئيسية -->
+        <a href="{{ url_for('home') }}" class="back-button">⬅️ العودة للصفحة الرئيسية</a>
+
+        <h5 class="mb-3 text-center">البرامج التدريبية:</h5>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>اسم التدريب</th>
+                    <th>تاريخ البداية</th>
+                    <th>تاريخ النهاية</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in trainings %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ t.training_name }}</td>
+                    <td>{{ t.start_date }}</td>
+                    <td>{{ t.end_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Confetti animation code by Matteo Spinelli
+        // Source: https://codepen.io/matteospinelli/pen/gOoWZaG
+        (() => {
+            const confetti = [];
+            const colors = ['#FFC107', '#4CAF50', '#2196F3', '#E91E63', '#FF5722', '#03A9F4'];
+
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            let W = window.innerWidth;
+            let H = window.innerHeight;
+            canvas.width = W;
+            canvas.height = H;
+
+            class Confetto {
+                constructor() {
+                    this.x = Math.random() * W;
+                    this.y = Math.random() * H - H;
+                    this.r = Math.random() * 6 + 4;
+                    this.d = Math.random() * 10 + 10;
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.tilt = Math.random() * 10 - 10;
+                    this.tiltAngleIncrement = Math.random() * 0.07 + 0.05;
+                    this.tiltAngle = 0;
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.lineWidth = this.r / 2;
+                    ctx.strokeStyle = this.color;
+                    ctx.moveTo(this.x + this.tilt + this.r / 4, this.y);
+                    ctx.lineTo(this.x + this.tilt, this.y + this.tilt + this.r / 4);
+                    ctx.stroke();
+                }
+
+                update() {
+                    this.tiltAngle += this.tiltAngleIncrement;
+                    this.y += (Math.cos(this.d) + 3 + this.r / 2) / 2;
+                    this.x += Math.sin(this.d);
+                    this.tilt = Math.sin(this.tiltAngle) * 15;
+
+                    if (this.y > H) {
+                        this.x = Math.random() * W;
+                        this.y = -20;
+                        this.tilt = Math.random() * 10 - 10;
+                    }
+                }
+            }
+
+            function initConfetti() {
+                for(let i = 0; i < 100; i++) {
+                    confetti.push(new Confetto());
+                }
+                animate();
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, W, H);
+                confetti.forEach(c => {
+                    c.update();
+                    c.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', () => {
+                W = window.innerWidth;
+                H = window.innerHeight;
+                canvas.width = W;
+                canvas.height = H;
+            });
+
+            initConfetti();
+        })();
+    </script>
+</body>
+</html>
